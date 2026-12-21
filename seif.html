@@ -23,6 +23,7 @@ button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:default}
 <style>
 header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px max(16px,3vw);background:var(--deep)}
 header h1{font-size:clamp(22px,3vw,32px);flex:1 1 220px}
+#re{font-size:15px;padding:6px 14px}
 #clock{font:800 26px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
 #room{display:block;width:100%;max-width:1240px;margin:auto;height:auto}
 .wrap{background:linear-gradient(#1d565d 0 74%,#4a2219 74%)}
@@ -39,7 +40,7 @@ header h1{font-size:clamp(22px,3vw,32px);flex:1 1 220px}
 #tray .main{background:var(--red)}#tray .main .ic{color:#fff}
 @media(max-width:760px){#tray{grid-template-columns:repeat(3,minmax(0,1fr))}#tray .wide{grid-column:span 3;min-height:60px;grid-auto-flow:column;align-items:center;justify-content:center}}
 </style>
-<header><h1>Таємниця сейфа</h1><span id="who"></span><span id="clock" aria-label="Час">00:00</span></header>
+<header><h1>Таємниця сейфа</h1><span id="who"></span><span id="clock" aria-label="Час">00:00</span><button id="re">Почати спочатку</button></header>
 <div class="wrap">
 <svg id="room" viewBox="0 0 1200 640" role="group" aria-label="Кабінет директора">
 <defs>
@@ -271,7 +272,8 @@ function safe(B){const ok=S.found.every(Boolean);B.innerHTML=`<div class="drums"
 
 function fin(){beep([523,659,784,1047,1319]);$('win').hidden=false;$('wt').textContent=(S.team||'Ваш вагон')+' — час:';$('wtime').textContent=fmt(secs());$('wh').textContent=`Використано підказок: ${S.used}`+(S.pen?`, штраф ${S.pen} с уже враховано`:'')}
 $('copy').onclick=async()=>{const t=`${S.team||'Вагон'}: сейф відчинено за ${fmt(secs())}, підказок: ${S.used}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='Скопійовано'}catch{$('copy').textContent=t}};
-$('again').onclick=()=>{S=fresh();save();$('win').hidden=true;tray();intro()};
+const anew=()=>{const t=S.team;S=fresh();S.team=t;save();$('win').hidden=true;tray();intro()};$('again').onclick=anew;
+let rq=0;$('re').onclick=()=>{if(!rq){rq=1;$('re').textContent='Точно? Усе зникне';setTimeout(()=>{rq=0;$('re').textContent='Почати спочатку'},4000);return}rq=0;$('re').textContent='Почати спочатку';anew()};
 function intro(){$('team').value=S.team;$('hn').textContent=S.free;$('intro').open||$('intro').showModal()}
 $('chips').innerHTML=['Мандаринки','Сніжинки','Дзвіночки','Пряники','Синички'].map(t=>`<button>${t}</button>`).join('');$('chips').onclick=e=>{if(e.target.tagName==='BUTTON'){S.team=$('team').value=e.target.textContent}};
 $('team').oninput=()=>{S.team=$('team').value};for(const[i,v]of[['hm',-1],['hp',1]])$(i).onclick=()=>{S.free=Math.max(0,Math.min(6,S.free+v));$('hn').textContent=S.free};

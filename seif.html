@@ -138,15 +138,16 @@ dialog::backdrop{background:#04141aee}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}.chips button{font-size:15px;padding:6px 14px}
 input{width:100%;min-height:48px;border-radius:12px;border:2px solid #41787c;background:#123f48;padding:8px 14px;font-size:18px}
 .step{display:flex;align-items:center;gap:14px;margin:8px 0 20px}.step output{font:400 32px "Yeseva One",serif;min-width:1.4em;text-align:center}
+#lk{background:#123f48;border-radius:14px;padding:14px 18px;margin-bottom:16px;font-size:20px;display:grid;gap:4px}#lk b{font:400 28px/1.2 "Yeseva One",serif;color:var(--gold);overflow-wrap:anywhere}
 #intro ul{padding-left:20px;margin:12px 0 18px}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt"></h2><button id="x">Закрити</button></div><p class="rid" id="rid"></p><div id="body"></div><p id="say" role="status"></p><div class="bar"><button id="hint">Підказка</button></div></dialog>
 
 <dialog id="intro"><h2 style="font-size:36px">Кабінет зачинено, а в сейфі — сюрприз</h2>
 <ul><li>Один із вас стає машиністом: показує екран і клацає. Решта шукає, радить і сперечається.</li><li>Знайдіть 6 символів, розшифруйте їх диском і складіть слово на сейфі.</li><li>Час піде, щойно натиснете «Увійти».</li></ul>
-<label for="team"><b>Ваш вагон</b></label><input id="team" maxlength="24" autocomplete="off"><div class="chips" id="chips"></div>
-<b>Скільки підказок ви заробили (скаже ведучий)</b><div class="step"><button id="hm" aria-label="Менше">−</button><output id="hn">2</output><button id="hp" aria-label="Більше">+</button></div>
-<p class="rid">Коли вони закінчаться, кожна наступна додасть 30 секунд.</p><button class="main" id="go" style="width:100%;min-height:54px;font-size:20px">Увійти до кабінету</button></dialog>
+<div id="lk" hidden><p>Ваш вагон: <b id="lt"></b></p><p>Безкоштовних підказок: <b id="lh"></b></p></div><div id="man"><label for="team"><b>Ваш вагон</b></label><input id="team" maxlength="24" autocomplete="off"><div class="chips" id="chips"></div>
+<b>Скільки підказок ви заробили (скаже ведучий)</b><div class="step"><button id="hm" aria-label="Менше">−</button><output id="hn">2</output><button id="hp" aria-label="Більше">+</button></div></div>
+<p class="rid">Безкоштовні підказки закінчилися? Можна взяти ще, але кожна наступна додає 30 секунд до вашого загального часу.</p><button class="main" id="go" style="width:100%;min-height:54px;font-size:20px">Увійти до кабінету</button></dialog>
 
 <style>
 #win{position:fixed;inset:0;overflow:auto;background:linear-gradient(#123f4f,#2f7480 55%,#f0a592);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:20px;padding:20px max(20px,5vw)}
@@ -192,7 +193,9 @@ const P=[
 ['Терези','Подарунок директора важить 23. Урівноважте шальки подарунками вчителів.',['Потрібні рівно три подарунки.','Один із них найважчий, 13. Ще двом лишилося 10.']],
 ['Полиця','Хтось переплутав томи шкільної мудрості. Перетягніть книжки так, щоб корінці склалися в малюнок.',['На корінцях одна велика річ, яку вдягають узимку на руку.','Порядок кольорів: червона, зелена, рожева, синя, коричнева, бірюзова, бордова.']],
 ['Комірчина','Тут темно, і хтось дивиться. Водіть ліхтариком і клацніть символ, коли він трапиться. Не розбудіть кота.',['Шукайте не на підлозі, а вище.','Праворуч угорі, на верхній полиці.']]];
-const fresh=()=>({team:'',free:2,start:0,end:0,found:[0,0,0,0,0,0],used:0,pen:0,hl:{},rot:0,dr:[0,0,0,0,0,0],lamp:null,gift:[],books:null,clk:515});
+/* посилання з пульта: назва вагона, підказки, номер гри */
+const LK=(()=>{try{const k=new URLSearchParams(location.search).get('k');if(!k)return null;const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return typeof a[0]==='string'&&a[1]>=0?{k,t:a[0].slice(0,24),h:Math.min(9,Math.round(a[1]))}:null}catch{return null}})();
+const fresh=()=>({k:LK?LK.k:'',team:LK?LK.t:'',free:LK?LK.h:2,start:0,end:0,found:[0,0,0,0,0,0],used:0,pen:0,hl:{},rot:0,dr:[0,0,0,0,0,0],lamp:null,gift:[],books:null,clk:515});
 let S=fresh(),cur=null,sel=-1;
 const KEYN='seif-kvest-v1',save=()=>{try{localStorage.setItem(KEYN,JSON.stringify(S))}catch{}};
 const secs=()=>S.start?Math.floor(((S.end||Date.now())-S.start)/1000)+S.pen:0,fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -274,7 +277,7 @@ function fin(){beep([523,659,784,1047,1319]);$('win').hidden=false;$('wt').textC
 $('copy').onclick=async()=>{const t=`${S.team||'Вагон'}: сейф відчинено за ${fmt(secs())}, підказок: ${S.used}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='Скопійовано'}catch{$('copy').textContent=t}};
 const anew=()=>{const t=S.team;S=fresh();S.team=t;save();$('win').hidden=true;tray();intro()};$('again').onclick=anew;
 let rq=0;$('re').onclick=()=>{if(!rq){rq=1;$('re').textContent='Точно? Усе зникне';setTimeout(()=>{rq=0;$('re').textContent='Почати спочатку'},4000);return}rq=0;$('re').textContent='Почати спочатку';anew()};
-function intro(){$('team').value=S.team;$('hn').textContent=S.free;$('intro').open||$('intro').showModal()}
+function intro(){$('team').value=S.team;$('hn').textContent=S.free;if(LK){$('lk').hidden=false;$('man').hidden=true;$('lt').textContent=LK.t;$('lh').textContent=LK.h}$('intro').open||$('intro').showModal()}
 $('chips').innerHTML=['Мандаринки','Сніжинки','Дзвіночки','Пряники','Синички'].map(t=>`<button>${t}</button>`).join('');$('chips').onclick=e=>{if(e.target.tagName==='BUTTON'){S.team=$('team').value=e.target.textContent}};
 $('team').oninput=()=>{S.team=$('team').value};for(const[i,v]of[['hm',-1],['hp',1]])$(i).onclick=()=>{S.free=Math.max(0,Math.min(6,S.free+v));$('hn').textContent=S.free};
 $('intro').addEventListener('cancel',e=>e.preventDefault());$('go').onclick=()=>{S.team=$('team').value.trim();S.start=Date.now();save();tray();$('intro').close();beep()};
@@ -282,7 +285,7 @@ $('x').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>cur=nu
 document.addEventListener('click',e=>{const b=e.target.closest('.hot,#tray button');if(b)open(b.dataset.p)});
 document.querySelectorAll('.hot').forEach(h=>h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(h.dataset.p)}});
 setInterval(()=>$('clock').textContent=fmt(secs()),500);
-const start=d=>{try{d=d&&d.found?d:JSON.parse(localStorage.getItem(KEYN))}catch{}if(d&&d.found)S={...fresh(),...d};tray();if(S.end)fin();else if(!S.start)intro()};
+const start=d=>{try{d=d&&d.found?d:JSON.parse(localStorage.getItem(KEYN))}catch{}if(d&&d.found&&(d.k||'')===(LK?LK.k:''))S={...fresh(),...d};tray();if(S.end)fin();else if(!S.start)intro()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }</script>
 </body></html>

@@ -38,6 +38,13 @@ header h1{font-size:clamp(22px,3vw,32px);flex:1 1 220px}
 #tray .ic,#tray b{height:36px;width:36px;font:400 30px/36px "Yeseva One",serif;color:#6e979a}
 #tray .got{background:#235f63}#tray .got .ic{color:var(--gold)}
 #tray .main{background:var(--red)}#tray .main .ic{color:#fff}
+@media(min-width:761px){
+body{height:100dvh;min-height:440px;display:flex;flex-direction:column}
+header{padding-block:8px}header h1{font-size:26px;flex-basis:auto}
+.wrap{flex:1 1 0;min-height:0;overflow:hidden}#room{height:100%;max-width:none;overflow:visible}
+#tray{width:100%;padding-block:10px 12px;gap:8px}#tray button{min-height:64px;padding:6px 8px;grid-auto-flow:column;grid-template-columns:auto minmax(0,auto);align-items:center;justify-content:center;gap:8px;font-size:14px;text-align:left}
+#tray .ic,#tray b{width:28px;height:28px;font-size:24px;line-height:28px}
+}
 @media(max-width:760px){#tray{grid-template-columns:repeat(3,minmax(0,1fr))}#tray .wide{grid-column:span 3;min-height:60px;grid-auto-flow:column;align-items:center;justify-content:center}}
 </style>
 <header><h1>Таємниця сейфа</h1><span id="who"></span><span id="clock" aria-label="Час">00:00</span><button id="re">Почати спочатку</button></header>
@@ -49,10 +56,10 @@ header h1{font-size:clamp(22px,3vw,32px);flex:1 1 220px}
 <linearGradient id="st" x2="1" y2="1"><stop stop-color="#8fa6a8"/><stop offset="1" stop-color="#50696e"/></linearGradient>
 <radialGradient id="gl"><stop stop-color="#ffdf9a" stop-opacity=".55"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient>
 </defs>
-<rect width="1200" height="640" fill="url(#wl)"/>
+<rect x="-1500" width="4200" height="640" fill="url(#wl)"/>
 <g fill="#ffffff" opacity=".045"><path d="M40 0h40v480H40zM160 0h40v480h-40zM280 0h40v480h-40zM400 0h40v480h-40zM520 0h40v480h-40zM640 0h40v480h-40zM760 0h40v480h-40zM880 0h40v480h-40zM1000 0h40v480h-40zM1120 0h40v480h-40z"/></g>
-<rect y="455" width="1200" height="20" fill="#7d3c2c"/><rect y="475" width="1200" height="60" fill="#54271d"/><rect y="530" width="1200" height="110" fill="#4a2219"/>
-<path d="M0 560h1200M0 600h1200M200 530l-30 110M480 530l-10 110M760 530l10 110M1030 530l30 110" stroke="#36170f" stroke-width="3"/>
+<rect x="-1500" y="455" width="4200" height="20" fill="#7d3c2c"/><rect x="-1500" y="475" width="4200" height="60" fill="#54271d"/><rect x="-1500" y="530" width="4200" height="110" fill="#4a2219"/>
+<path d="M-1500 560h4200M-1500 600h4200M200 530l-30 110M480 530l-10 110M760 530l10 110M1030 530l30 110" stroke="#36170f" stroke-width="3"/>
 <ellipse cx="620" cy="590" rx="330" ry="36" fill="#a52338"/><ellipse cx="620" cy="590" rx="290" ry="27" fill="none" stroke="#f2a893" stroke-width="4" stroke-dasharray="14 9"/>
 <circle cx="330" cy="395" r="190" fill="url(#gl)"/>
 
@@ -106,9 +113,10 @@ header h1{font-size:clamp(22px,3vw,32px);flex:1 1 220px}
 <style>
 dialog{border:0;border-radius:22px;background:var(--deep);color:var(--ink);width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:22px clamp(14px,3vw,30px) 26px}
 dialog::backdrop{background:#04141aee}
-.top{display:flex;gap:14px;align-items:start;justify-content:space-between;margin-bottom:8px}.top h2{font-size:30px}
+.top{display:flex;gap:14px;align-items:start;justify-content:space-between;margin-bottom:8px}.top h2{font-size:30px}.tb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tb button{font-size:15px;padding:6px 14px}
 .rid{color:var(--soft);margin-bottom:16px;max-width:62ch}
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+@media(min-width:761px) and (max-height:800px){dialog{padding-block:14px 14px}.top{margin-bottom:2px}.top h2{font-size:26px}.rid{margin-bottom:8px;font-size:16px;line-height:1.4;max-width:none}.bar{margin-top:10px}#say{margin-top:6px!important}#body svg{max-height:48dvh!important}.pane{width:min(100%,78dvh)!important}#intro h2{font-size:28px!important}#intro ul{margin:8px 0 12px}.chips{margin:8px 0 10px}.step{margin:4px 0 10px}#intro .rid{margin-bottom:10px}}
 #say{min-height:28px;margin-top:12px;text-align:center;font-weight:800;color:var(--rose)}#say.ok{color:var(--gold)}
 #body svg{display:block;width:100%;max-height:58dvh;touch-action:none}
 .found{display:grid;justify-items:center;gap:8px;text-align:center;animation:pop .6s}.found .ic{width:120px;height:120px;color:var(--gold)}
@@ -141,7 +149,7 @@ input{width:100%;min-height:48px;border-radius:12px;border:2px solid #41787c;bac
 #lk{background:#123f48;border-radius:14px;padding:14px 18px;margin-bottom:16px;font-size:20px;display:grid;gap:4px}#lk b{font:400 28px/1.2 "Yeseva One",serif;color:var(--gold);overflow-wrap:anywhere}
 #intro ul{padding-left:20px;margin:12px 0 18px}
 </style>
-<dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt"></h2><button id="x">Закрити</button></div><p class="rid" id="rid"></p><div id="body"></div><p id="say" role="status"></p><div class="bar"><button id="hint">Підказка</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt"></h2><div class="tb"><button id="hint">Підказка</button><button id="x">Закрити</button></div></div><p class="rid" id="rid"></p><div id="body"></div><p id="say" role="status"></p></dialog>
 
 <dialog id="intro"><h2 style="font-size:36px">Кабінет зачинено, а в сейфі — сюрприз</h2>
 <ul><li>Один із вас стає машиністом: показує екран і клацає. Решта шукає, радить і сперечається.</li><li>Знайдіть 6 символів, розшифруйте їх диском і складіть слово на сейфі.</li><li>Час піде, щойно натиснете «Увійти».</li></ul>

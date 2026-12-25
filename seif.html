@@ -116,8 +116,9 @@ dialog::backdrop{background:#04141aee}
 .top{display:flex;gap:14px;align-items:start;justify-content:space-between;margin-bottom:8px}.top h2{font-size:30px}.tb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tb button{font-size:15px;padding:6px 14px}
 .rid{color:var(--soft);margin-bottom:16px;max-width:62ch}
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
-@media(min-width:761px) and (max-height:800px){dialog{padding-block:14px 14px}.top{margin-bottom:2px}.top h2{font-size:26px}.rid{margin-bottom:8px;font-size:16px;line-height:1.4;max-width:none}.bar{margin-top:10px}#say{margin-top:6px!important}#body svg{max-height:48dvh!important}.pane{width:min(100%,78dvh)!important}#intro h2{font-size:28px!important}#intro ul{margin:8px 0 12px}.chips{margin:8px 0 10px}.step{margin:4px 0 10px}#intro .rid{margin-bottom:10px}}
+@media(min-width:761px) and (max-height:800px){dialog{padding-block:14px 14px}.top{margin-bottom:2px}.top h2{font-size:26px}.rid{margin-bottom:8px;font-size:16px;line-height:1.4;max-width:none}.bar{margin-top:10px}#say{margin-top:6px!important}#body svg{max-height:48dvh!important}#body #disc{max-height:41dvh!important}.pane{width:min(100%,78dvh)!important}#intro h2{font-size:28px!important}#intro ul{margin:8px 0 12px}.chips{margin:8px 0 10px}.step{margin:4px 0 10px}#intro .rid{margin-bottom:10px}}
 #say{min-height:28px;margin-top:12px;text-align:center;font-weight:800;color:var(--rose)}#say.ok{color:var(--gold)}
+#body svg,#body .pane,#body .dark,#body .strip,#room{user-select:none;-webkit-user-select:none}
 #body svg{display:block;width:100%;max-height:58dvh;touch-action:none}
 .found{display:grid;justify-items:center;gap:8px;text-align:center;animation:pop .6s}.found .ic{width:120px;height:120px;color:var(--gold)}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}}
@@ -218,14 +219,14 @@ function tray(){$('tray').innerHTML=P.map((p,i)=>`<button data-p="${i}" class="$
 function found(i){if(S.found[i])return;S.found[i]=1;save();tray();beep();setTimeout(()=>{if(cur===i){draw(i);const n=S.found.reduce((a,b)=>a+b);say(n<6?`Є! Знайдено ${n} із 6`:'Усі шість символів у вас! Час до шифрувального диска.',1)}},650)}
 function open(p){if(!S.start||S.end)return;cur=p==='disc'||p==='safe'?p:+p;sel=-1;say('');draw(cur);$('dlg').open||$('dlg').showModal()}
 function hintLabel(){const p=typeof cur==='number',h=p?S.hl[cur]||0:0;$('hint').hidden=p&&!!S.found[cur];$('hint').disabled=p&&h>1;$('hint').textContent=S.used<S.free?`Підказка (безкоштовних: ${S.free-S.used})`:'Підказка (+30 секунд)';}
-const special={disc:['Символ не збігається з літерою, доки стрілка дивиться не туди.','Стрілку треба поставити на літеру С: «семестр».'],safe:['Під кожним барабаном стоїть символ. Знайдіть його на диску й прочитайте літеру навпроти.','Слово означає те, без чого Новий рік не настане.']};
+const special={disc:['Для кожного символу окремо крутити диск не треба. Одне правильне положення стрілки відкриває всі шість літер.','Ідеться не про гру й не про станції. Згадайте, що завершила вся школа перед Новим роком: воно довше за чверть, але коротше за навчальний рік.','Стрілку треба поставити на літеру С: «семестр».'],safe:['Під кожним барабаном стоїть символ. Знайдіть його на диску й прочитайте літеру навпроти.','Слово означає те, без чого Новий рік не настане.']};
 $('hint').onclick=()=>{const L=typeof cur==='number'?P[cur][2]:special[cur],h=S.hl[cur]||0;if(h>=L.length){say(L[L.length-1]);return}if(S.used>=S.free)S.pen+=30;S.used++;S.hl[cur]=h+1;save();say(L[h],1);hintLabel()};
 
 function draw(p){const B=$('body');B.onpointermove=B.onpointerdown=B.onpointerup=null;hintLabel();
  if(typeof p==='number'){$('dt').textContent=P[p][0];
   if(S.found[p]){$('rid').textContent='';B.innerHTML=`<div class="found">${ic(SY[p])}<h2>${SN[p]}</h2><p>Символ № ${p+1}</p></div>`;return}
   $('rid').textContent=P[p][1];[win,clk,lamp,scale,books,dark][p](B)}
- else if(p==='disc'){$('dt').textContent='Шифрувальний диск';$('rid').textContent='На звороті напис: «Поверни стрілку на першу літеру того, що ми щойно завершили». Крутіть диск мишкою або кнопками.';disc(B)}
+ else if(p==='disc'){$('dt').textContent='Шифрувальний диск';$('rid').textContent='На звороті напис: «Поверни стрілку на першу літеру того, що ми щойно завершили». Диск треба встановити лише один раз. Після цього не крутіть його: знайдіть на ньому свої 6 символів і прочитайте літеру навпроти кожного.';disc(B)}
  else{$('dt').textContent='Сейф';$('rid').textContent=S.found.every(Boolean)?'Шість символів, шість літер, одне слово.':'Механізм спить: бракує символів. Сейф прокинеться, коли знайдете всі шість.';safe(B)}}
 
 function win(B){B.innerHTML=`<div class="pane">${ic(SY[0])}<canvas></canvas></div><div class="bar"><button id="br">Дихнути на шибку</button></div>`;

@@ -80,7 +80,7 @@ const HOLD=90000,seen={},fresh1=(k,h)=>{if(!h||!h.t)return 0;const q=k+h.t;seen[
 const train=(teams,cap,seat,hold,o={})=>`<div class="trn" style="--n:${cap<3?2:cap<7?3:4};--m:${cap<6?cap:Math.ceil(cap/2)}">${teams.map((t,i)=>{let n=0;const s=Array.from({length:cap},(_,k)=>{const id=i+'_'+k,x=seat[id],h=!x&&fresh1(id,hold[id]);if(x)n++;const me=o.pid&&((x&&x.p===o.pid)||(h&&hold[id].p===o.pid)),l=x?'зайнято: '+(AV[x.a]||[''])[0]:h?'хтось бронює':'вільне';const T=o.buy?'button':'span';return `<${T} class="st ${x?'tk':h?'hd':'fr'}${me?' me':''}" data-k="${id}" ${o.buy&&(x||h||!o.open)?'disabled':''} ${o.buy?`aria-label="${he(t)}, місце ${k+1}, ${l}"`:''}>${x?pic(x.a):h?'…':k+1}</${T}>`}).join('');return `<div class="wg" style="--c:${WCOL[i]}"><b>${he(t)}<i>${n}/${cap}</i></b><div class="sts">${s}</div></div>`}).join('')}</div>`;
 </script>
 <script>{
-const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),room=(q.get('k')||'').replace(/[^a-z0-9]/g,''),host=q.get('b')||'';
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),room=(q.get('k')||'').replace(/[^a-z0-9]/g,''),host=(()=>{const d=q.get('d');if(d)try{return atob(d.replace(/-/g,'+').replace(/_/g,'/')).split('').reverse().join('')}catch{return ''}return q.get('b')||''})();
 const COL=WCOL,good=/^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/.test(host)||/^localhost:\d+$/.test(host);
 const base=(host.startsWith('localhost')?'http://':'https://')+host+'/tele/'+room;
 let mem={};const get=k=>{try{return localStorage.getItem(k)}catch{return mem[k]||null}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}};

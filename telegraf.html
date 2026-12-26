@@ -98,6 +98,8 @@ let pid=get('pid');if(!pid){pid=Array.from(crypto.getRandomValues(new Uint8Array
 let me=get('team'+room);me=me===null?-1:+me;let D={},S=null,mine=null,pick='',ava='',till=0,sent='',round='',busy=0;
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
 const pres=i=>fetch(base+'/in/'+pid+'.json',{method:'PUT',body:JSON.stringify({i,t:NOW})}).catch(()=>{});const enter=i=>{me=i;put('team'+room,i);pres(i);draw()};
+/* поки сторінка відкрита, кажемо пульту, що ми на зв'язку */
+const beat=()=>{const i=mine?mine.i:me;if(S&&i>=0&&S.ph!=='w')pres(i)};setInterval(beat,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
 const sky=on=>document.querySelector('.sky').style.display=on?'block':'none';const show=(i,on)=>{$(i).hidden=!on;$(i).style.display=on?'grid':'none'};
 const patch=o=>fetch(base+'.json',{method:'PATCH',body:JSON.stringify(o)});
 const rsa=async t=>{const k=await crypto.subtle.importKey('spki',Uint8Array.from(atob(S.pk),c=>c.charCodeAt(0)),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},k,new TextEncoder().encode(t)))))};
@@ -116,8 +118,10 @@ $('bo').onclick=async()=>{const nm=$('nm').value.trim();if(!ava){$('bm').textCon
 setInterval(()=>{if(till){const l=Math.ceil((till-Date.now())/1000);$('bt').textContent='Місце заброньоване за вами ще '+Math.max(0,l)+' с. Виберіть картинку:';if(l<=0){free();$('bl').textContent='Час бронювання вийшов. Виберіть місце ще раз.'}}},500);
 setInterval(()=>{if(!$('board').hidden)board(1)},5000);
 let trk='';function board(q){const T=Object.values(S.teams||{}),h=train(T,S.cap||6,D.seat||{},D.hold||{},{buy:1,open:S.bk,pid});if(h!==trk){trk=h;const f=document.activeElement?.dataset?.k;$('tr').innerHTML=h;if(f)$('tr').querySelector(`[data-k="${f}"]`)?.focus()}if(!q)$('bl').textContent=S.bk?'Натисніть вільне місце у вагоні. Хто перший, того й квиток.':'Каса ще зачинена. Зачекайте, поки ведучий відкриє посадку.'}
-let pr=0,blk='';function draw(){if(!S)return;mine=Object.values(D.seat||{}).find(x=>x&&x.p===pid)||null;const ph=S.ph||'t';sky(ph!=='k');
- if(mine&&me!==mine.i){me=mine.i;put('team'+room,me)}if(mine&&!pr){pr=1;pres(mine.i)}
+let pr='',blk='';function draw(){if(!S)return;mine=Object.values(D.seat||{}).find(x=>x&&x.p===pid)||null;const ph=S.ph||'t';
+ /* гру почали з нуля: старий вагон забуваємо */
+ if(S.g&&get('g'+room)!==S.g){put('g'+room,S.g);if(!mine&&me>=0){me=-1;put('team'+room,-1);$('pick').replaceChildren()}}sky(ph!=='k');
+ if(mine&&me!==mine.i){me=mine.i;put('team'+room,me)}{const i=mine?mine.i:me,z=ph==='w'||i<0?'':S.g+'|'+i;if(z&&z!==pr)pres(i);pr=z}
  if(mine||me>=0)document.documentElement.style.setProperty('--c',WCOL[mine?mine.i:me]);
  const B=ph==='b'&&!mine,K=mine&&(ph==='b'||ph==='w'),O=!mine&&ph==='w';show('board',B);show('ticket',K);if(!B&&$('buy').open)$('buy').close();
  if(B){const z=''+S.bk;board(blk===z);blk=z;if($('buy').open)avs()}

@@ -176,7 +176,7 @@ input{width:100%;min-height:48px;border-radius:12px;border:2px solid #41787c;bac
 <g fill="none" stroke="#ffd782" stroke-width="6"><path d="M228 200q70 44 146-4M168 352q140 64 262-6M116 500q190 76 366-4"/></g><g id="balls"></g>
 <path d="M300 14l14 32 35 4-26 24 7 35-30-18-30 18 7-35-26-24 35-4z" fill="#ffd782"/></g>
 <rect x="170" y="600" width="260" height="96" rx="12" fill="#34484d"/><rect x="184" y="612" width="232" height="72" rx="8" fill="#1a2a2e"/><g class="door"><path d="M170 604l-90 16v82l90-10z" fill="#8fa6a8"/><circle cx="122" cy="660" r="15" fill="#ffd782"/></g>
-</svg><div><h2>Ялинку врятовано!</h2><p id="wt"></p><div class="t" id="wtime"></div><p id="wh"></p><p>Повертайтеся до спільної кімнати й скажіть ведучому свій час. Для інших вагонів слово поки що секрет!</p><div class="bar"><button class="main" id="copy">Скопіювати результат</button><button id="again">Пройти спочатку</button></div></div></section>
+</svg><div><h2>Ялинку врятовано!</h2><p id="wt"></p><div class="t" id="wtime"></div><p id="wh"></p><p id="wm" role="status"></p><div class="bar"><button class="main" id="send" hidden>Надіслати результат</button><button class="main" id="copy">Скопіювати результат</button><button id="again">Пройти спочатку</button></div></div></section>
 
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mod=(a,n)=>((a%n)+n)%n;
@@ -207,8 +207,9 @@ const P=[
 ['Полиця','Хтось переплутав томи шкільної мудрості. Перетягніть книжки так, щоб корінці склалися в малюнок.',['На корінцях одна велика річ, яку вдягають узимку на руку.','Порядок кольорів: червона, зелена, рожева, синя, коричнева, бірюзова, бордова.']],
 ['Комірчина','Тут темно, і хтось дивиться. Водіть ліхтариком і клацніть потрібний символ, коли він трапиться. Не злякайте кота.',['Шукайте не на підлозі, а вище.','Праворуч угорі, на верхній полиці.']]];
 /* посилання з пульта: назва вагона, підказки, номер гри */
-const LK=(()=>{try{const k=new URLSearchParams(location.search).get('k');if(!k)return null;const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return typeof a[0]==='string'&&a[1]>=0?{k,t:a[0].slice(0,24),h:Math.min(9,Math.round(a[1]))}:null}catch{return null}})();
-const fresh=()=>({k:LK?LK.k:'',team:LK?LK.t:'',free:LK?LK.h:2,start:0,end:0,found:[0,0,0,0,0,0],used:0,pen:0,hl:{},rot:0,dr:[0,0,0,0,0,0],lamp:null,gift:[],books:null,clk:515});
+const LK=(()=>{try{const k=new URLSearchParams(location.search).get('k');if(!k)return null;const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));let u='';if(/^[a-z0-9]+$/.test(a[3]||'')&&a[4]>=0&&/^[a-z0-9]+$/.test(a[2])){const h=String(a[5]).split('').reverse().join('');if(/^[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/.test(h))u='https://'+h;else if(/^localhost:\d+$/.test(h))u='http://'+h;if(u)u+='/tele/'+a[3]+'/ans/s'+a[2]+'.json'}
+return typeof a[0]==='string'&&a[1]>=0?{k,t:a[0].slice(0,24),h:Math.min(9,Math.round(a[1])),u,i:a[4]}:null}catch{return null}})();
+const fresh=()=>({k:LK?LK.k:'',team:LK?LK.t:'',free:LK?LK.h:2,start:0,end:0,found:[0,0,0,0,0,0],used:0,pen:0,hl:{},rot:0,dr:[0,0,0,0,0,0],lamp:null,gift:[],books:null,clk:515,sent:0});
 let S=fresh(),cur=null,sel=-1;
 const KEYN='seif-kvest-v1',save=()=>{try{localStorage.setItem(KEYN,JSON.stringify(S))}catch{}};
 const secs=()=>S.start?Math.floor(((S.end||Date.now())-S.start)/1000)+S.pen:0,fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -288,7 +289,11 @@ function safe(B){const ok=S.found.every(Boolean);B.innerHTML=`<div class="drums"
  B.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;S.dr[i]=mod(S.dr[i]+ +b.dataset.v,8);B.querySelectorAll('output')[i].textContent=AB[DL[i][mod(D0[i]+S.dr[i],8)]];beep([400]);save()});
  $('td').onclick=()=>open('disc');$('op').onclick=()=>{if(W.every((w,i)=>DL[i][mod(D0[i]+S.dr[i],8)]===w)){S.end=Date.now();save();$('dlg').close();fin()}else{const d=B.firstChild;d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');beep([240,180]);say('Клац… і тиша. Це не те слово.')}}}
 
-function fin(){beep([523,659,784,1047,1319]);$('win').hidden=false;$('wt').textContent=(S.team||'Ваш вагон')+' — час:';$('wtime').textContent=fmt(secs());$('wh').textContent=`Використано підказок: ${S.used}`+(S.pen?`, штраф ${S.pen} с уже враховано`:'')}
+function fin(){beep([523,659,784,1047,1319]);$('win').hidden=false;$('wt').textContent=(S.team||'Ваш вагон')+' — час:';$('wtime').textContent=fmt(secs());$('wh').textContent=`Використано підказок: ${S.used}`+(S.pen?`, штраф ${S.pen} с уже враховано`:'');sent()}
+/* результат для пульта: лише номер вагона й час, без слова */
+function sent(m){const u=LK&&LK.u;$('send').hidden=!u||!!S.sent;$('copy').className=u?'':'main';$('copy').hidden=$('again').hidden=!!S.sent;$('wm').textContent=m||(!u?'Повертайтеся до спільної кімнати й скажіть ведучому свій час. Для інших вагонів слово поки що секрет!':S.sent?(S.sent===secs()?'Результат прийнято!':`Від вашого вагона вже є результат: ${fmt(S.sent)}. Рахується перший.`)+' Повертайтеся до загальної кімнати, а слово поки тримайте в таємниці.':'Натисніть кнопку один раз на весь вагон: ведучий отримає ваш час. Слово нікуди не надсилається.')}
+$('send').onclick=async()=>{const b=$('send'),t=secs(),J={cache:'no-store'};b.disabled=true;b.textContent='Надсилаємо…';let ok=0,no=0;for(let k=0;k<3&&!ok&&!no;k++)try{const x=await fetch(LK.u,{method:'POST',body:JSON.stringify({w:''+t,i:LK.i,p:'s'+Math.random().toString(36).slice(2,10),s:1,t:{'.sv':'timestamp'}})});x.ok?ok=1:no=1}catch{await new Promise(z=>setTimeout(z,700))}
+ if(ok){S.sent=t;try{const d=await(await fetch(LK.u,J)).json(),f=Object.values(d||{}).filter(a=>a&&a.i===LK.i).sort((x,y)=>x.t-y.t)[0];if(f)S.sent=+f.w}catch{}save();beep([660,880,1100])}b.disabled=false;b.textContent='Надіслати результат';sent(ok?'':no?'Ведучий зараз не приймає результати. Спробуйте ще раз за хвилину або скопіюйте результат у чат Zoom.':'Немає зв\'язку. Спробуйте ще раз або скопіюйте результат у чат Zoom.')};
 $('copy').onclick=async()=>{const t=`${S.team||'Вагон'}: сейф відчинено за ${fmt(secs())}, підказок: ${S.used}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='Скопійовано'}catch{$('copy').textContent=t}};
 const anew=()=>{const t=S.team;S=fresh();S.team=t;save();$('win').hidden=true;tray();intro()};$('again').onclick=anew;
 let rq=0;$('re').onclick=()=>{if(!rq){rq=1;$('re').textContent='Точно? Усе зникне';setTimeout(()=>{rq=0;$('re').textContent='Почати спочатку'},4000);return}rq=0;$('re').textContent='Почати спочатку';anew()};
